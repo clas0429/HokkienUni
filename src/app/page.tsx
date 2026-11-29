@@ -2,6 +2,8 @@ import Image from "next/image";
 import { SiteIcon } from "@/components/site-icon";
 import { GuestEntryButton } from "@/features/onboarding/guest-entry-button";
 import { LoginButtons } from "@/features/auth/login-buttons";
+import { GoogleAccountControls } from "@/features/auth/google-account-controls";
+import { hasFirebaseAuth } from "@/lib/firebase/auth";
 import storyCover from "./story-cover.webp";
 
 const activities = [
@@ -19,8 +21,8 @@ export default function HomePage() {
           <h1 id="welcome-title">聽故事，<br /><em>學閩南語</em></h1>
           <p className="intro">跟著故事聽閩南語、看華語對照，再選一句回應。從一段對話開始，慢慢熟悉日常用語。</p>
           <div className="entry-actions">
-            <GuestEntryButton />
-            {process.env.NEXT_PUBLIC_GITHUB_PAGES !== "true" && <LoginButtons />}
+            {hasFirebaseAuth ? <GoogleAccountControls /> : <GuestEntryButton />}
+            {process.env.NEXT_PUBLIC_GITHUB_PAGES !== "true" && <LoginButtons showGoogle={!hasFirebaseAuth} />}
           </div>
         </div>
         <div className="hero-art">

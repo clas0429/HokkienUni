@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
-export function LoginButtons() {
+export function LoginButtons({ showGoogle = true }: { showGoogle?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<"google" | "apple" | null>(null);
 
@@ -30,9 +30,11 @@ export function LoginButtons() {
 
   return (
     <div className="login-actions">
-      <button className="secondary-action" type="button" onClick={() => login("google")} disabled={loading !== null}>
-        {loading === "google" ? "正在連線…" : "Google 登入"}
-      </button>
+      {showGoogle && (
+        <button className="secondary-action" type="button" onClick={() => login("google")} disabled={loading !== null}>
+          {loading === "google" ? "正在連線…" : "Google 登入"}
+        </button>
+      )}
       <button className="secondary-action" type="button" onClick={() => login("apple")} disabled={loading !== null}>
         {loading === "apple" ? "正在連線…" : "Apple 登入"}
       </button>

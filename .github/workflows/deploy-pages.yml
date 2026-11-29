@@ -25,6 +25,7 @@ jobs:
         env:
           NEXT_PUBLIC_GITHUB_PAGES: 'true'
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_FIREBASE_CONFIG: ${{ vars.FIREBASE_WEB_CONFIG }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out

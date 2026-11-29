@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/modal";
 import { SiteIcon } from "@/components/site-icon";
+import { GoogleAccountControls } from "@/features/auth/google-account-controls";
+import { hasFirebaseAuth } from "@/lib/firebase/auth";
 import { PLAYBACK_SPEEDS, type PlaybackSpeed } from "@/domain/player-settings";
 import { ControlInstructions } from "@/features/onboarding/instructions";
 import { loadPlayerSettings, savePlaybackSpeed } from "@/storage/player-settings-store";
@@ -54,6 +56,7 @@ export function PlayerSettingsPanel() {
           <button className="secondary-action" type="button" onClick={() => setShowInstructions(true)}>重看操作說明</button>
         </div>
       </div>
+      {hasFirebaseAuth && <GoogleAccountControls inSettings />}
       {showInstructions && (
         <Modal titleId="settings-instructions-title" onDismiss={() => setShowInstructions(false)}>
           <h2 id="settings-instructions-title">操作說明</h2>
