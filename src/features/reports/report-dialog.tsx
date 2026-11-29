@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Modal } from "@/components/modal";
 
 type ReportType = "wording" | "translation" | "pronunciation" | "explanation";
 
@@ -37,8 +38,7 @@ export function ReportDialog({ context, onClose }: {
   }
 
   return (
-    <div className="pause-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !pending) onClose(); }}>
-      <section className="pause-dialog report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <Modal className="pause-dialog report-dialog" titleId="report-title" onDismiss={pending ? undefined : onClose}>
         <h2 id="report-title">回報台詞問題</h2>
         {sent ? <><p role="status">感謝回報，我們已收到這則台詞問題。</p><button className="primary-action" type="button" onClick={onClose}>關閉</button></> : (
           <form onSubmit={submit}>
@@ -54,7 +54,6 @@ export function ReportDialog({ context, onClose }: {
             <div className="entry-actions"><button className="primary-action" type="submit" disabled={pending}>{pending ? "正在送出…" : "匿名送出"}</button><button className="secondary-action" type="button" onClick={onClose} disabled={pending}>取消</button></div>
           </form>
         )}
-      </section>
-    </div>
+    </Modal>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Modal } from "@/components/modal";
+import { SiteIcon } from "@/components/site-icon";
 import { PLAYBACK_SPEEDS, type PlaybackSpeed } from "@/domain/player-settings";
 import { ControlInstructions } from "@/features/onboarding/instructions";
 import { loadPlayerSettings, savePlaybackSpeed } from "@/storage/player-settings-store";
@@ -30,30 +31,35 @@ export function PlayerSettingsPanel() {
   }
 
   return (
-    <section className="settings-panel" aria-labelledby="settings-title">
-      <Link className="back-link" href="/stories">回故事清單</Link>
-      <p className="eyebrow">遊戲偏好</p>
-      <h1 id="settings-title">設定</h1>
-      <div className="setting-row">
-        <label htmlFor="default-playback-speed">預設播放速度</label>
-        <select id="default-playback-speed" value={speed} onChange={(event) => { void updateSpeed(event.target.value); }}>
-          {PLAYBACK_SPEEDS.map((option) => <option key={option} value={option}>{option}×</option>)}
-        </select>
-      </div>
-      <button className="secondary-action" type="button" onClick={() => setShowInstructions(true)}>
-        重看操作說明
-      </button>
-      {status && <p role="status">{status}</p>}
-      {showInstructions && (
-        <div className="pause-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setShowInstructions(false);
-        }}>
-          <section className="pause-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-instructions-title">
-            <h2 id="settings-instructions-title">操作說明</h2>
-            <ControlInstructions />
-            <button className="primary-action" type="button" onClick={() => setShowInstructions(false)}>關閉</button>
-          </section>
+    <section className="library-page" aria-labelledby="settings-title">
+      <header className="page-heading">
+        <h1 id="settings-title">設定</h1>
+        <p>依照自己的步調調整語音，或重看遊戲操作。</p>
+      </header>
+      <div className="settings-panel">
+        <div className="setting-row">
+          <span className="feature-icon"><SiteIcon name="sound" /></span>
+          <div className="setting-copy">
+            <label htmlFor="default-playback-speed">預設播放速度</label>
+            <p>適用於故事與收藏台詞的語音。</p>
+            {status && <p className="setting-status" role="status">{status}</p>}
+          </div>
+          <select id="default-playback-speed" value={speed} onChange={(event) => { void updateSpeed(event.target.value); }}>
+            {PLAYBACK_SPEEDS.map((option) => <option key={option} value={option}>{option}×</option>)}
+          </select>
         </div>
+        <div className="setting-row">
+          <span className="feature-icon"><SiteIcon name="book" /></span>
+          <div className="setting-copy"><h2>操作說明</h2><p>查看推進對話、選擇回應與暫停的快捷鍵。</p></div>
+          <button className="secondary-action" type="button" onClick={() => setShowInstructions(true)}>重看操作說明</button>
+        </div>
+      </div>
+      {showInstructions && (
+        <Modal titleId="settings-instructions-title" onDismiss={() => setShowInstructions(false)}>
+          <h2 id="settings-instructions-title">操作說明</h2>
+          <ControlInstructions />
+          <button className="primary-action" type="button" onClick={() => setShowInstructions(false)}>關閉</button>
+        </Modal>
       )}
     </section>
   );

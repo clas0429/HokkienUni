@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
+import { SiteIcon } from "@/components/site-icon";
 import type { FavoriteLine } from "@/domain/favorite";
 import { AudioControls } from "@/features/audio/audio-controls";
 import { FavoriteButton } from "@/features/favorites/favorite-button";
@@ -43,14 +45,19 @@ export function FavoritesView() {
   }, []);
 
   return (
-    <section className="favorites-page" aria-labelledby="favorites-title">
-      <Link className="back-link" href="/stories">回故事清單</Link>
-      <p className="eyebrow">個人收藏</p>
-      <h1 id="favorites-title">收藏台詞</h1>
-      {loading && <p role="status">正在讀取收藏…</p>}
+    <section className="library-page" aria-labelledby="favorites-title">
+      <header className="page-heading">
+        <h1 id="favorites-title">收藏台詞</h1>
+        <p>重聽收藏的閩南語台詞，隨時複習。</p>
+      </header>
+      {loading && <p className="loading-state" role="status">正在讀取收藏…</p>}
       {error && <p className="error-message" role="alert">無法讀取收藏，請重新整理頁面。</p>}
       {!loading && !error && favorites.length === 0 && (
-        <div className="empty-state"><h2>還沒有收藏台詞</h2><p>遊玩故事時可以收藏喜歡的台詞。</p></div>
+        <EmptyState icon="bookmark" title="還沒有收藏台詞" description="遊玩故事時，按下台詞旁的收藏按鈕即可加入。">
+          <Link className="secondary-action" href="/stories" prefetch={process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? false : undefined}>
+            前往故事清單<SiteIcon name="arrow" />
+          </Link>
+        </EmptyState>
       )}
       <div className="favorites-list">
         {favorites.map((favorite) => (

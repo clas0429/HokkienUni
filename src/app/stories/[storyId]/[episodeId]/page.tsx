@@ -34,14 +34,14 @@ export default async function EpisodePage({ params, searchParams }: EpisodePageP
   if (process.env.NEXT_PUBLIC_GITHUB_PAGES !== "true") {
     const mode = (await searchParams).mode === "replay" ? "replay" : "main";
     return (
-      <main className="page-shell">
+      <main className="page-shell" id="main-content" tabIndex={-1}>
         <StoryPlayer key={`${episode.id}-${mode}`} episode={episode} mode={mode} storyTitle={story.title} />
       </main>
     );
   }
 
   return (
-    <main className="page-shell">
+    <main className="page-shell" id="main-content" tabIndex={-1}>
       <Suspense fallback={<p role="status">正在載入故事…</p>}>
         <EpisodePlayer episode={episode} storyTitle={story.title} />
       </Suspense>

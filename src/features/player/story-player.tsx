@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Modal } from "@/components/modal";
 import type { EpisodeContent, GlossaryTerm, StoryChoice } from "@/domain/story-content";
 import {
   advanceStory,
@@ -119,21 +120,25 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isPaused || glossaryTerms || reportLineId || run.completed) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const control = target?.closest("button, a, input, textarea, select, summary, [contenteditable='true']");
+      const isChoiceControl = control?.classList.contains("choice-option");
+
       if (showIntro) {
-        if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+        if (event.key === "Escape" || (!control && (event.key === "Enter" || event.key === " "))) {
           event.preventDefault();
           dismissIntro();
         }
         return;
       }
-      if (glossaryTerms) return;
       if (event.key === "Escape") {
         event.preventDefault();
-        if (isPaused) closePauseMenu();
-        else openPauseMenu();
+        openPauseMenu();
         return;
       }
-      if (isPaused || run.completed || glossaryTerms) return;
+
+      if (control && (!isChoiceControl || event.key === "Enter" || event.key === " ")) return;
 
       if (choiceBeat) {
         const currentIndex = Math.max(0, choiceBeat.options.findIndex((option) => option.id === selectedOption?.id));
@@ -142,6 +147,7 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
           const direction = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
           const nextIndex = (currentIndex + direction + choiceBeat.options.length) % choiceBeat.options.length;
           setSelectedOptionId(choiceBeat.options[nextIndex].id);
+          control?.closest(".choice-list")?.querySelectorAll<HTMLButtonElement>(".choice-option")[nextIndex]?.focus();
           return;
         }
         if (event.key.toLowerCase() === "r") {
@@ -170,15 +176,15 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [choiceBeat, chooseOption, closePauseMenu, continueStory, currentLine, dismissIntro, glossaryTerms, isPaused, openPauseMenu, run.completed, selectedOption, selectedOptionId, showIntro]);
+  }, [choiceBeat, chooseOption, continueStory, currentLine, dismissIntro, glossaryTerms, isPaused, openPauseMenu, reportLineId, run.completed, selectedOption, showIntro]);
 
   if (!isReady) {
-    return <p role="status">正在載入故事與遊戲進度…</p>;
+    return <p className="loading-state player-panel" role="status">正在載入故事與遊戲進度…</p>;
   }
 
   if (showIntro) {
     return (
-      <section className="instruction-card" role="dialog" aria-modal="true" aria-labelledby="instruction-title">
+      <section className="instruction-card" aria-labelledby="instruction-title">
         <p className="eyebrow">開始故事前</p>
         <h1 id="instruction-title">操作說明</h1>
         <ControlInstructions />
@@ -238,6 +244,7 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
         <button className="secondary-action" type="button" onClick={() => router.push("/stories")}>
           回到故事清單
         </button>
+        {glossaryTerms && <GlossaryDialog terms={glossaryTerms} onClose={() => setGlossaryTerms(null)} />}
         {reportLineId && <ReportDialog context={{ storyId: episode.storyId, episodeId: episode.id, lineId: reportLineId }} onClose={() => setReportLineId(null)} />}
       </section>
     );
@@ -247,7 +254,7 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
     <section className="player-panel" aria-label="故事播放">
       <header className="player-header">
         <div>
-          <p className="eyebrow">故事練習</p>
+          <p className="eyebrow">{storyTitle}</p>
           <h1>{episode.title}</h1>
         </div>
         <button className="secondary-action" type="button" onClick={openPauseMenu}>暫停（Esc）</button>
@@ -305,7 +312,7 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
                 <button
                   className="choice-option"
                   type="button"
-                  aria-pressed={selectedOptionId === choice.id}
+                  aria-pressed={selectedOption?.id === choice.id}
                   onFocus={() => setSelectedOptionId(choice.id)}
                   onClick={() => chooseOption(choice)}
                 >
@@ -333,16 +340,12 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
       )}
 
       {isPaused && (
-        <div className="pause-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) closePauseMenu();
-        }}>
-          <section className="pause-dialog" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-            <h2 id="pause-title">遊戲暫停中</h2>
-            <button className="primary-action" type="button" onClick={closePauseMenu}>繼續遊戲</button>
-            <button className="secondary-action" type="button" onClick={() => router.push("/settings")}>設定</button>
-            <button className="secondary-action" type="button" onClick={() => router.push("/stories")}>返回故事清單</button>
-          </section>
-        </div>
+        <Modal titleId="pause-title" onDismiss={closePauseMenu}>
+          <h2 id="pause-title">遊戲暫停中</h2>
+          <button className="primary-action" type="button" onClick={closePauseMenu}>繼續遊戲</button>
+          <button className="secondary-action" type="button" onClick={() => router.push("/settings")}>設定</button>
+          <button className="secondary-action" type="button" onClick={() => router.push("/stories")}>返回故事清單</button>
+        </Modal>
       )}
       {glossaryTerms && <GlossaryDialog terms={glossaryTerms} onClose={() => setGlossaryTerms(null)} />}
       {reportLineId && <ReportDialog context={{ storyId: episode.storyId, episodeId: episode.id, lineId: reportLineId }} onClose={() => setReportLineId(null)} />}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { SiteIcon } from "@/components/site-icon";
 import { getOrCreateGuestProfile } from "@/storage/guest-profile-store";
 
 export function GuestEntryButton() {
@@ -31,6 +32,7 @@ export function GuestEntryButton() {
         disabled={isStarting}
       >
         {isStarting ? "正在載入…" : "訪客遊玩"}
+        <SiteIcon name="arrow" />
       </button>
       <p className="setup-note">訪客資料會保存在目前的瀏覽器。</p>
       {errorMessage && <p className="error-message" role="alert">{errorMessage}</p>}

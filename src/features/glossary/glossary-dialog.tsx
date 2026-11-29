@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Modal } from "@/components/modal";
 import type { GlossaryTerm } from "@/domain/story-content";
 import { AudioControls } from "@/features/audio/audio-controls";
 
@@ -24,19 +25,8 @@ export function GlossaryDialog({ terms, onClose }: GlossaryDialogProps) {
   const [selectedId, setSelectedId] = useState(terms.length === 1 ? terms[0].id : null);
   const selectedTerm = terms.find((term) => term.id === selectedId);
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
   return (
-    <div className="pause-backdrop glossary-backdrop" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <section className="glossary-dialog" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <Modal className="glossary-dialog" titleId="glossary-title" onDismiss={onClose}>
         <button className="dialog-close" type="button" aria-label="關閉詞語說明" onClick={onClose}>關閉</button>
         {selectedTerm ? (
           <>
@@ -69,7 +59,6 @@ export function GlossaryDialog({ terms, onClose }: GlossaryDialogProps) {
             </ul>
           </>
         )}
-      </section>
-    </div>
+    </Modal>
   );
 }
