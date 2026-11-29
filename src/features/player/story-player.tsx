@@ -228,7 +228,9 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
                     setGlossaryTerms(episode.glossary.filter((term) => line.glossaryTermIds?.includes(term.id)));
                   }}
                 />
-                <button className="glossary-trigger" type="button" onClick={() => setReportLineId(line.id)}>回報問題</button>
+                {process.env.NEXT_PUBLIC_GITHUB_PAGES !== "true" && (
+                  <button className="glossary-trigger" type="button" onClick={() => setReportLineId(line.id)}>回報問題</button>
+                )}
               </div>
             </article>
           ))}
@@ -283,7 +285,9 @@ export function StoryPlayer({ episode, mode, storyTitle }: { episode: EpisodeCon
                 setGlossaryTerms(episode.glossary.filter((term) => currentLine.glossaryTermIds?.includes(term.id)));
               }}
             />
-            <button className="glossary-trigger" type="button" onClick={() => setReportLineId(currentLine.id)}>回報問題</button>
+            {process.env.NEXT_PUBLIC_GITHUB_PAGES !== "true" && (
+              <button className="glossary-trigger" type="button" onClick={() => setReportLineId(currentLine.id)}>回報問題</button>
+            )}
           </div>
           <button className="primary-action continue-action" type="button" onClick={continueStory}>
             繼續（Enter／空白鍵）

@@ -19,7 +19,10 @@ export function OfflineSupport() {
   const isOnline = useSyncExternalStore(subscribeToConnectivity, getConnectivity, () => true);
   useEffect(() => {
     if ("serviceWorker" in navigator && window.isSecureContext) {
-      void navigator.serviceWorker.register("/service-worker.js").catch(() => undefined);
+      const basePath = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true"
+        ? process.env.NEXT_PUBLIC_BASE_PATH || ""
+        : "";
+      void navigator.serviceWorker.register(`${basePath}/service-worker.js`).catch(() => undefined);
     }
   }, []);
 

@@ -1,6 +1,8 @@
 const SHELL_CACHE = "hokkien-story-shell-v1";
 const AUDIO_CACHE = "hokkien-story-audio-v1";
-const SHELL_URLS = ["/", "/stories", "/offline"];
+const basePath = new URL(self.registration.scope).pathname.slice(0, -1);
+const offlinePage = basePath ? `${basePath}/offline/` : "/offline";
+const SHELL_URLS = [`${basePath}/`, basePath ? `${basePath}/stories/` : "/stories", offlinePage];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_URLS)).catch(() => undefined));
@@ -35,7 +37,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(`${basePath}/`)) return;
+  const path = url.pathname.slice(basePath.length);
+  if (path.startsWith("/api/") || path.startsWith("/auth/")) return;
   if (request.headers.has("RSC") || url.searchParams.has("_rsc")) {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
@@ -61,13 +65,13 @@ self.addEventListener("fetch", (event) => {
         return response;
       } catch {
         const cached = await caches.match(request);
-        return cached || await caches.match("/offline") || new Response("目前離線。請重新連線後載入故事。", { status: 503 });
+        return cached || await caches.match(offlinePage) || new Response("目前離線。請重新連線後載入故事。", { status: 503 });
       }
     })());
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/")) {
+  if (path.startsWith("/_next/static/")) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;

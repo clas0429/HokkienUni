@@ -10,7 +10,7 @@ export default function HomePage() {
         <p className="intro">用聽的、用看的，跟著故事慢慢熟悉閩南語。</p>
         <div className="entry-actions" aria-label="遊戲入口">
           <GuestEntryButton />
-          <LoginButtons />
+          {process.env.NEXT_PUBLIC_GITHUB_PAGES !== "true" && <LoginButtons />}
         </div>
       </section>
     </main>
