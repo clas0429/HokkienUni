@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hokkien-story-game.local/schemas/episode.schema.json",
+  "title": "閩南語故事集數內容",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "storyId", "title", "sequence", "beats", "glossary"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "storyId": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "line"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "kind": { "const": "dialogue" },
+              "line": { "$ref": "#/$defs/dialogueLine" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "options"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "kind": { "const": "choice" },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/choice" }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "kind": { "const": "ending" }
+            }
+          }
+        ]
+      }
+    },
+    "glossary": { "type": "array", "items": { "$ref": "#/$defs/glossaryTerm" } }
+  },
+  "$defs": {
+    "dialogueLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "speakerId", "speakerName", "hokkienText", "mandarinText", "audioUrl"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "speakerId": { "type": "string", "minLength": 1 },
+        "speakerName": { "type": "string", "minLength": 1 },
+        "hokkienText": { "type": "string", "minLength": 1 },
+        "mandarinText": { "type": "string", "minLength": 1 },
+        "audioUrl": { "type": "string", "minLength": 1 },
+        "glossaryTermIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      }
+    },
+    "choice": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "language", "hokkienText", "mandarinText", "audioUrl", "response"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "language": { "const": "hokkien" },
+            "hokkienText": { "type": "string", "minLength": 1 },
+            "mandarinText": { "type": "string", "minLength": 1 },
+            "audioUrl": { "type": "string", "minLength": 1 },
+            "response": { "type": "array", "items": { "$ref": "#/$defs/dialogueLine" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "language", "mandarinText", "response"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "language": { "const": "mandarin" },
+            "mandarinText": { "type": "string", "minLength": 1 },
+            "response": { "type": "array", "items": { "$ref": "#/$defs/dialogueLine" } }
+          }
+        }
+      ]
+    },
+    "glossaryTerm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "term", "category", "literalMeaning", "actualMeaning", "usage", "example"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "term": { "type": "string", "minLength": 1 },
+        "category": { "enum": ["idiom", "proverb", "allusion"] },
+        "literalMeaning": { "type": "string", "minLength": 1 },
+        "actualMeaning": { "type": "string", "minLength": 1 },
+        "usage": { "type": "string", "minLength": 1 },
+        "example": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hokkienText", "mandarinMeaning", "audioUrl"],
+          "properties": {
+            "hokkienText": { "type": "string", "minLength": 1 },
+            "mandarinMeaning": { "type": "string", "minLength": 1 },
+            "audioUrl": { "type": "string", "minLength": 1 }
+          }
+        },
+        "source": { "type": "string" }
+      }
+    }
+  }
+}

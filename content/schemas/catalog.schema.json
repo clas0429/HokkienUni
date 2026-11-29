@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hokkien-story-game.local/schemas/catalog.schema.json",
+  "title": "故事目錄",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stories", "episodes"],
+  "properties": {
+    "stories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "summary", "format", "episodeIds", "published"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "format": { "enum": ["standalone", "serial"] },
+          "episodeIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+          "published": { "type": "boolean" }
+        }
+      }
+    },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "storyId", "title", "sequence", "published"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "storyId": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "published": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
